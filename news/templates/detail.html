@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}{{ news.title }}{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+
+<div class="col-md-8">
+
+    <div class="card shadow-sm border-0 p-3">
+
+        <!-- TITLE -->
+        <h2 class="fw-bold">{{ news.title }}</h2>
+
+        <!-- IMAGE -->
+        {% if news.image %}
+        <img src="{{ news.image.url }}" class="img-fluid rounded my-3">
+        {% endif %}
+
+        <!-- INFO -->
+        <p class="text-muted">
+            📅 {{ news.created_at|date:"d M Y" }} |
+            📂 {{ news.category.name }}
+        </p>
+
+        <!-- TEXT -->
+        <p style="font-size:18px;">
+            {{ news.text }}
+        </p>
+
+        <hr>
+
+        <!-- LIKE -->
+        <div class="d-flex align-items-center gap-2">
+
+            <span>❤️ {{ likes_count }}</span>
+
+            <a href="{% url 'like' news.id %}" class="btn btn-danger btn-sm">
+                {% if liked %}Unlike{% else %}Like{% endif %}
+            </a>
+
+        </div>
+
+        <hr>
+
+        <!-- COMMENT FORM -->
+        <h5>💬 Izohlar</h5>
+
+        <form method="POST" action="{% url 'add_comment' news.id %}">
+            {% csrf_token %}
+            <textarea name="text" class="form-control mb-2" placeholder="Izoh yozing..."></textarea>
+            <button class="btn btn-success btn-sm">Yuborish</button>
+        </form>
+
+        <hr>
+
+        <!-- COMMENTS -->
+        {% for c in comments %}
+            <div class="border p-2 rounded mb-2">
+                <b>{{ c.user.username }}</b><br>
+                {{ c.text }}
+                <br>
+                <small class="text-muted">{{ c.created_at|date:"d M Y H:i" }}</small>
+            </div>
+        {% empty %}
+            <p>Hali izoh yo‘q 😕</p>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+</div>
+
+{% endblock %}
